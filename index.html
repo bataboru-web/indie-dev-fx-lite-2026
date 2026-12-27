@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="個人開発者・インディーゲーム開発者向けのSteam(30%)・App Store/Google Play(15%/30%)・Stripe(3.6%)手取り比較、外貨USD売上TTM換算＆為替差損益シミュレーター、W-8BEN(0% vs 30%)損失診断。登録不要・完全オフライン無料ツール。">
+<link rel="canonical" href="https://bataboru-web.github.io/indie-dev-fx-lite-2026/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="個人開発・インディーゲーム Steam/アプリ外貨TTM換算＆W-8BEN・為替差損益シミュレーター（無料版）">
+<meta property="og:description" content="Steam 30%・App Store/Google Play 15%の手取り比較、W-8BEN未提出時の米国源泉30%損失額、外貨TTM換算と着金時の為替差損益をブラウザで即計算。">
+<meta property="og:url" content="https://bataboru-web.github.io/indie-dev-fx-lite-2026/">
+<meta property="og:image" content="https://bataboru-web.github.io/indie-dev-fx-lite-2026/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>個人開発・インディーゲーム Steam/アプリ外貨TTM換算＆W-8BEN・為替差損益シミュレーター（無料お試し版）</title>
+<style>
+  :root {
+    --bg: #F6F7F9; --surface: #FFFFFF; --surface-sub: #F1F3F6;
+    --ink: #17212B; --ink-2: #43505E; --ink-3: #687584;
+    --border: #DCE1E7; --border-strong: #C2CAD4;
+    --teal: #0F6A5B; --teal-hover: #0B5246; --teal-soft: #E7F3F0; --teal-border: #B5DBD3;
+    --amber: #B45309; --amber-soft: #FEF4E6; --amber-border: #F2CE9E;
+    --danger: #B42318; --danger-soft: #FDF2F2; --danger-border: #F2C1BD;
+    --radius: 10px;
+    --font: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.55; overflow-x: hidden; }
+  .num { font-variant-numeric: tabular-nums; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .header-inner { max-width: 1040px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand > div:last-child { min-width: 0; flex: 1; }
+  .mark { width: 38px; height: 38px; border-radius: 9px; background: var(--teal); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand h1 { margin: 0; font-size: 16.5px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+  .badge { display: inline-flex; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-slate { background: var(--surface-sub); color: var(--ink-2); border: 1px solid var(--border); }
+  .main { max-width: 1040px; margin: 0 auto; padding: 18px 20px 44px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .card-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 13.5px; font-family: var(--font); }
+  .kpi { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .kpi.ok { background: var(--teal-soft); border-color: var(--teal-border); }
+  .kpi.warn { background: var(--amber-soft); border-color: var(--amber-border); }
+  .kpi.danger { background: var(--danger-soft); border-color: var(--danger-border); }
+  .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kpi.ok .kpi-val { color: var(--teal); }
+  .kpi.warn .kpi-val { color: var(--amber); }
+  .kpi.danger .kpi-val { color: var(--danger); }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--surface-sub); color: var(--ink-2); }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  .upgrade-card { background: #FAFBFB; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px 20px; margin-top: 16px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); margin: 10px 0 14px; padding: 0; list-style: none; }
+  .feature-grid li { position: relative; padding-left: 16px; }
+  .feature-grid li::before { content: '✓'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+  .upgrade-btn { display: inline-flex; background: var(--teal); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 7px; }
+  .cross-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-top: 16px; }
+  .cross-nav h2 { margin: 0 0 8px; font-size: 14px; }
+  .cross-nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cross-link { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; text-decoration: none; color: var(--ink); background: var(--surface-sub); font-size: 12px; }
+  .cross-link:hover, .cross-link.current { border-color: var(--teal); background: var(--teal-soft); }
+  .cross-link strong { display: block; font-size: 12.5px; color: var(--teal); margin-bottom: 2px; }
+  .cross-nav-sub { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-3); }
+  .cross-nav-sub a { color: var(--teal); font-weight: 600; text-decoration: none; }
+  .footer { max-width: 1040px; margin: 0 auto; padding: 14px 20px 28px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--ink-3); }
+  @media (max-width: 768px) { .grid-4, .grid-3, .feature-grid, .cross-nav-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="mark">DEV</div>
+      <div>
+        <h1>個人開発・インディーゲーム 外貨TTM換算＆W-8BEN・為替差損益シミュレーター</h1>
+        <p>Steam 30%・App Store / Google Play 15%・Stripe 3.6% 対応｜登録不要・完全オフライン動作</p>
+      </div>
+    </div>
+    <span class="badge badge-slate">無料お試し版（単体ツール）</span>
+  </div>
+</header>
+<main class="main">
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">1. 外貨売上（USD）発生主義TTM換算 ＆ 着金時の為替差損益シミュレーター</h2>
+      <span class="badge badge-amber">W-8BEN未提出時の米国源泉30%損失も可視化</span>
+    </div>
+    <p class="card-desc">海外プラットフォームの月次売上（USD）は「売上確定月のTTM」で円換算し、実際の銀行着金日レートとの差額を「為替差益／為替差損」として記帳します。</p>
+    <div class="grid-4">
+      <div class="field"><label for="fxGross">月間 外貨総売上（USD）</label><input type="number" id="fxGross" value="3000" min="0" step="100"></div>
+      <div class="field"><label for="ttmRate">売上計上日 TTMレート（円/$）</label><input type="number" id="ttmRate" value="152.0" min="50" step="0.5"></div>
+      <div class="field"><label for="settleRate">銀行着金日 レート（円/$）</label><input type="number" id="settleRate" value="154.5" min="50" step="0.5"></div>
+      <div class="field"><label for="w8Status">W-8BEN（日米租税条約）</label>
+        <select id="w8Status">
+          <option value="yes" selected>提出済み（米国源泉徴収 0%）</option>
+          <option value="no">未提出（米国売上分30%源泉徴収リスク）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:12px;" id="fxKpis"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>プラットフォーム / 料率</th><th class="num">円換算 売上総額</th><th class="num">ストア手数料</th><th class="num">着金手取目安</th><th class="num">為替差損益</th></tr></thead>
+        <tbody id="platBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="upgrade-card">
+    <div class="card-head">
+      <h2 class="card-title">年間の外貨売上帳・開発PC40万円特例・輸出免税判定・freee/MF/弥生CSVまで一括管理する「完全版」</h2>
+      <span class="badge badge-teal">単一HTML・買い切り・オフライン</span>
+    </div>
+    <ul class="feature-grid">
+      <li><strong>外貨売上TTM換算＆為替差損益帳</strong>（Steam / App Store / Google Play / Stripe 全件管理）</li>
+      <li><strong>令和8年4月改正「開発PC 40万円未満特例」年300万枠ゲージ</strong>＋AWS/AI/SaaS経費帳</li>
+      <li><strong>輸出免税（海外売上0%）＆ 消費税1,000万円ライン進捗バー</strong></li>
+      <li><strong>freee / マネーフォワード / 弥生 仕訳CSV（UTF-8 BOM付）一発出力</strong>＆A4確定申告まとめレポート</li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <a class="upgrade-btn" id="boothLink" href="https://creator-tax-kit.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHで完全版キットを見る →</a>
+      <span style="font-size:12px;color:var(--ink-2);font-weight:600;">早割 ¥1,280（通常予定 ¥1,980・買い切り）｜無料DL版 ¥0 あり</span>
+    </div>
+    <p style="font-size:12px;color:var(--ink-2);margin:0;">※ 外部通信ゼロ・計算補助ツールです。個別の税務相談・申告代行は行いません。</p>
+  </section>
+
+  <nav class="cross-nav">
+    <h2>Creator Tools Lab 無料ツール一覧（すべて登録不要・完全オフライン）</h2>
+    <div class="cross-nav-grid">
+      <a class="cross-link" href="https://bataboru-web.github.io/creator-fee-calc-lite-2026/"><strong>1. 販路別 手数料＆手取り比較</strong>BOOTH・note・Zenn・Brain・ココナラ・BASE比較</a>
+      <a class="cross-link" href="https://bataboru-web.github.io/streamer-calc-lite-2026/"><strong>2. 配信者・VTuber 機材40万＆源泉徴収</strong>スパチャ差・案件源泉10.21%・40万特例</a>
+      <a class="cross-link" href="https://bataboru-web.github.io/doujin-calc-lite-2026/"><strong>3. 同人サークル 12/31棚卸し＆お釣り電卓</strong>印刷損益分岐・期末棚卸高・会場オフライン電卓</a>
+      <a class="cross-link" href="https://bataboru-web.github.io/vrc-revshare-calc-lite-2026/"><strong>4. VRChat・3D レベニューシェア分配</strong>共同制作分配・BOOTH 5.6%+45円・PC40万特例</a>
+      <a class="cross-link" href="https://bataboru-web.github.io/invoice-toriteki-lite-2026/"><strong>5. 取適法60日ルール＆請求書・電帳法</strong>60日支払期日・振込手数料診断・源泉10.21%</a>
+      <a class="cross-link current" href="https://bataboru-web.github.io/indie-dev-fx-lite-2026/" aria-current="page"><strong>6. 個人開発・Steam外貨TTM＆為替差損益（表示中）</strong>Steam 30%・App Store 15%・W-8BEN診断</a>
+    </div>
+    <p class="cross-nav-sub">
+      完全版ラインナップ：<a href="https://creator-tax-kit.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHショップ</a> ／ 全種使い放題（月額¥680）：<a href="https://note.com/gifted_cobra1116/membership" target="_blank" rel="noopener noreferrer">noteメンバーシップ</a> ／ 専用CSVカスタム制作：<a href="https://coconala.com/users/6475742" target="_blank" rel="noopener noreferrer">ココナラ窓口</a>
+    </p>
+  </nav>
+</main>
+<footer class="footer">個人開発・インディーゲーム 外貨TTM換算＆為替差損益シミュレーター（無料お試し版）｜ Creator Tools Lab</footer>
+<script>
+(() => {
+  'use strict';
+  const yen = (n) => (Math.round(n) < 0 ? '-¥' : '¥') + Math.abs(Math.round(n)).toLocaleString('ja-JP');
+  function render() {
+    const gross = Math.max(0, Number(document.getElementById('fxGross').value) || 0);
+    const ttm = Math.max(1, Number(document.getElementById('ttmRate').value) || 152);
+    const settle = Math.max(1, Number(document.getElementById('settleRate').value) || 154);
+    const w8 = document.getElementById('w8Status').value === 'yes';
+
+    const steamFee = gross * 0.30;
+    const steamNetFx = gross - steamFee;
+    const usWhLoss = w8 ? 0 : Math.round(steamNetFx * 0.30 * ttm);
+    const steamFxDiff = Math.round(steamNetFx * (settle - ttm));
+
+    document.getElementById('fxKpis').innerHTML = `
+      <div class="kpi"><div class="kpi-lbl">円換算 売上総額（TTM @¥${ttm}）</div><div class="kpi-val num">${yen(gross * ttm)}</div><div class="kpi-sub">発生主義の売上高</div></div>
+      <div class="kpi ${w8 ? 'ok' : 'danger'}"><div class="kpi-lbl">W-8BEN 米国源泉徴収リスク</div><div class="kpi-val num">${w8 ? '¥0（0%適用）' : '-' + yen(usWhLoss)}</div><div class="kpi-sub">${w8 ? '日米租税条約で免除' : '未提出だと米国分に最大30%課税！'}</div></div>
+      <div class="kpi ${steamFxDiff >= 0 ? 'ok' : 'warn'}"><div class="kpi-lbl">Steam手取ベース 為替差損益</div><div class="kpi-val num">${steamFxDiff >= 0 ? '+' : ''}${yen(steamFxDiff)}</div><div class="kpi-sub">TTM ¥${ttm} → 着金 ¥${settle}</div></div>
+    `;
+
+    const plats = [
+      { name: 'Steam（標準 開発者70% / Valve 30%）', pct: 30 },
+      { name: 'App Store Small Business Program（15%）', pct: 15 },
+      { name: 'Google Play 100万ドル優遇プログラム（15%）', pct: 15 },
+      { name: 'App Store / Google Play 標準（30%）', pct: 30 },
+      { name: 'Stripe（Web直接課金・決済 3.6%）', pct: 3.6 }
+    ];
+    document.getElementById('platBody').innerHTML = plats.map(p => {
+      const gJpy = Math.round(gross * ttm);
+      const fJpy = Math.round(gross * (p.pct / 100) * ttm);
+      const netFx = gross * (1 - p.pct / 100);
+      const wh = (!w8 && p.name.includes('Steam')) ? Math.round(netFx * 0.30 * ttm) : 0;
+      const settled = Math.round(netFx * settle) - wh;
+      const diff = Math.round(netFx * (settle - ttm));
+      return `<tr><td><strong>${p.name}</strong></td><td class="num">${yen(gJpy)}</td><td class="num">-${yen(fJpy)}</td><td class="num" style="color:var(--teal);font-weight:700;">${yen(settled)}</td><td class="num" style="color:${diff>=0?'var(--teal)':'var(--danger)'};">${diff>=0?'+':''}${yen(diff)}</td></tr>`;
+    }).join('');
+  }
+  ['fxGross','ttmRate','settleRate','w8Status'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+    document.getElementById(id).addEventListener('change', render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
