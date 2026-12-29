@@ -4,3 +4,7 @@ Steam（30%）・App Store / Google Play（15%/30%）・Stripe（3.6%）など�
 
 - **ライブデモ（GitHub Pages）**：https://bataboru-web.github.io/indie-dev-fx-lite-2026/
 - **完全版キット（BOOTH・早割 ¥1,280）**：https://creator-tax-kit.booth.pm/items/9535652
+
+## 免責事項・利用規約
+
+本ツールは計算補助・概算シミュレーションを目的としており、個別具体的な税務相談・申告代行は行いません。詳細は [TERMS.md](./TERMS.md) をご覧ください。
